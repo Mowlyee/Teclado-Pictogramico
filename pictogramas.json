@@ -1,0 +1,50 @@
+{
+  "ajustes": {
+    "idioma": "es-AR",
+    "voz": "",
+    "velocidad": 1,
+    "tono": 1,
+    "hablarAlTocar": true
+  },
+  "carpetas": [
+    { "id": "comun", "nombre": "Común" },
+    { "id": "raro", "nombre": "Raro" },
+    { "id": "lugares", "nombre": "Lugares" },
+    { "id": "cuerpo", "nombre": "Cuerpo" }
+  ],
+  "pictogramas": {
+    "inicio": [
+      { "emoji": "😁", "nombre": "Feliz", "significados": ["contento", "alegre", "bien"] },
+      { "emoji": "👍", "nombre": "OK", "significados": ["si", "dale", "bueno"] },
+      { "emoji": "🍎", "nombre": "Comer", "significados": ["hambre", "comida", "manzana"] },
+      { "emoji": "🙅", "nombre": "NO", "significados": ["nada", "negar"] },
+      { "emoji": "👀", "nombre": "Veo/Ojos", "significados": ["mirar", "ver"] },
+      { "emoji": "👋", "nombre": "Hola", "significados": ["mano", "chau", "mover"] },
+      { "emoji": "🚫", "nombre": "Prohibido", "significados": ["parar", "basta"] },
+      { "emoji": "↩️", "nombre": "Volver", "significados": ["atras", "repetir"] },
+      { "emoji": "6️⃣", "nombre": "Seis", "significados": ["6"] },
+      { "emoji": "7️⃣", "nombre": "Siete", "significados": ["7"] },
+      { "emoji": "🕕", "nombre": "Estoy", "significados": ["hora", "ahora"] }
+    ],
+    "comun": [
+      { "emoji": "💧", "nombre": "Agua", "significados": ["tomar", "sed", "beber"] },
+      { "emoji": "🚽", "nombre": "Baño", "significados": ["pis", "caca"] },
+      { "emoji": "😴", "nombre": "Sueño", "significados": ["dormir", "cansado"] },
+      { "emoji": "🙏", "nombre": "Por favor", "significados": ["gracias", "pedir"] }
+    ],
+    "raro": [
+      { "emoji": "🤔", "nombre": "No entiendo", "significados": ["duda", "confundido"] },
+      { "emoji": "🤒", "nombre": "Me duele", "significados": ["dolor", "enfermo"] }
+    ],
+    "lugares": [
+      { "emoji": "🏠", "nombre": "Casa", "significados": ["hogar"] },
+      { "emoji": "🏫", "nombre": "Escuela", "significados": ["colegio", "clase"] },
+      { "emoji": "🏥", "nombre": "Hospital", "significados": ["doctor", "medico"] }
+    ],
+    "cuerpo": [
+      { "emoji": "🖐️", "nombre": "Mano", "significados": ["manos"] },
+      { "emoji": "🦶", "nombre": "Pie", "significados": ["pies"] },
+      { "emoji": "🦷", "nombre": "Diente", "significados": ["muela", "dientes"] }
+    ]
+  }
+}

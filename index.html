@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tecnologia asistiva</title>
+	<link rel="stylesheet" type="text/css" href="styles.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+	<header>
+		<button id="btn-inicio" class="active" aria-label="Inicio"><i class="fa fa-home"></i></button>
+		<button id="btn-mic" aria-label="Modo escucha"><i class="fa fa-microphone"></i></button>
+		<button id="btn-teclado" aria-label="Teclado"><i class="fa fa-keyboard-o"></i></button>
+		<button id="btn-config" aria-label="Configuración"><i class="fa fa-gear"></i></button>
+	</header>
+	<main>
+		<div class="barra">
+			<div id="frase" role="button" tabindex="0" aria-label="Tocar para escuchar la frase"></div>
+			<button id="borrar" aria-label="Borrar último (doble toque: borrar todo)">⌫</button>
+			<button id="hablar" aria-label="Decir la frase en voz alta"><i class="fa fa-volume-up"></i></button>
+		</div>
+		<input id="texto-libre" type="text" placeholder="Escribí y apretá Enter" autocomplete="off">
+		<div class="pic-tabla" id="tabla"></div>
+		<div class="carpetas" id="carpetas"></div>
+	</main>
+	<script src="core.js"></script>
+	<script src="app.js"></script>
+</body>
+</html>

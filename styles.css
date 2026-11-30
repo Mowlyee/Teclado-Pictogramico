@@ -1,0 +1,217 @@
+* {
+	margin: 0px;
+	box-sizing: border-box;
+}
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	font-family: system-ui, sans-serif;
+}
+header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background-color: #545454;
+	height: clamp(80px, 100px, 120px);
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	padding: 5px 50px;
+	button {
+		background-color: transparent;
+		border: white solid 5px;
+		width: clamp(60px, 90px, 120px);
+		height: clamp(60px, 90px, 120px);
+		font-size: 50px;
+		color: white;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-decoration: none;
+		&.active {
+			border-color: gray;
+			color: gray;
+		}
+		&:active {
+			border-color: yellow;
+			color: yellow;
+		}
+	}
+}
+main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	padding: 20px;
+	gap: 5px;
+
+	.barra {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		border: 8px solid #545454;
+		border-radius: 14px;
+		padding: 4px 8px;
+		min-height: 100px;
+		#frase {
+			flex: 1;
+			display: flex;
+			gap: 8px;
+			overflow-x: auto;
+			cursor: pointer;
+			min-height: 80px;
+			align-items: flex-start;
+		}
+		.tok {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			min-width: 60px;
+		}
+		.tok .ico { font-size: 40px; line-height: 1.1; }
+		.tok .etq { font-size: 14px; font-family: serif; }
+		#borrar {
+			width: 70px;
+			height: 60px;
+			font-size: 32px;
+			background-color: #545454;
+			color: white;
+			border: none;
+			border-radius: 12px 6px 6px 12px;
+			cursor: pointer;
+			&:active { background-color: gray; color: yellow; }
+		}
+		#hablar {
+			width: 90px;
+			height: 60px;
+			font-size: 32px;
+			background-color: #00bf63;
+			color: white;
+			border: none;
+			border-radius: 6px 12px 12px 6px;
+			cursor: pointer;
+			&:active { background-color: gray; color: yellow; }
+		}
+	}
+	#texto-libre {
+		display: none;
+		width: 100%;
+		height: 50px;
+		font-size: 24px;
+		padding: 0 10px;
+		&.visible { display: block; }
+	}
+	.pic-tabla {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 5px;
+		margin: 5px 0px;
+		button {
+			height: clamp(80px, 110px, 130px);
+			background-color: #7ed957;
+			border: none;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			.ico { font-size: 45px; line-height: 1.1; }
+			.etq { font-size: 16px; font-weight: bold; color: white; }
+			&.vacio { cursor: default; }
+			&:not(.vacio):active {
+				background-color: gray;
+				color: yellow;
+			}
+		}
+	}
+	.carpetas {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 5px;
+		margin-top: auto;
+		margin-bottom: 5px;
+		button {
+			height: clamp(80px, 110px, 130px);
+			background-color: transparent;
+			border: #00bf63 solid 3px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			.ico { font-size: 45px; line-height: 1.1; }
+			.etq { font-size: 16px; }
+			&.abierta .etq { color: #00bf63; }
+			&:active {
+				border-color: gray;
+				background-color: gray;
+			}
+		}
+	}
+	img { width: 50px; height: 50px; object-fit: contain; }
+}
+
+/* ===== Pantalla de ajustes (config.html) ===== */
+.ajustes {
+	flex: 1;
+	display: grid;
+	grid-template-columns: 220px 1fr;
+	nav {
+		background-color: #a6a6a6;
+		padding: 15px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		h1 { text-align: center; }
+		button {
+			background: none;
+			border: none;
+			color: white;
+			font-size: 26px;
+			text-align: left;
+			font-family: serif;
+			cursor: pointer;
+			&.sel { text-decoration: underline; }
+		}
+		small { margin-top: auto; color: white; text-align: right; }
+	}
+	section {
+		display: none;
+		padding: 20px;
+		flex-direction: column;
+		gap: 14px;
+		&.visible { display: flex; }
+	}
+	.aviso {
+		border-radius: 30px;
+		padding: 20px;
+		font-size: 24px;
+		text-align: center;
+		box-shadow: 6px 8px 14px rgba(0,0,0,.3);
+	}
+	label { display: flex; flex-direction: column; gap: 4px; font-size: 18px; }
+	select, input[type=text], input[type=number] { font-size: 18px; padding: 8px; }
+	.fila {
+		display: grid;
+		grid-template-columns: 70px 1fr 2fr auto;
+		gap: 6px;
+		align-items: center;
+		input { min-width: 0; }
+		.emoji { font-size: 28px; text-align: center; }
+	}
+	.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+	.acciones button, .fila button {
+		font-size: 18px;
+		padding: 8px 14px;
+		cursor: pointer;
+	}
+	#estado { color: #00bf63; min-height: 1.4em; }
+}
+@media (max-width: 700px) {
+	header { padding: 5px 10px; }
+	.ajustes { grid-template-columns: 1fr; }
+	.ajustes .fila { grid-template-columns: 60px 1fr auto; }
+	.ajustes .fila .sig { grid-column: 1 / -1; }
+}

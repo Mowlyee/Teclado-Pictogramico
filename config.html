@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Ajustes - Tecnologia asistiva</title>
+	<link rel="stylesheet" type="text/css" href="styles.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+	<header>
+		<button id="btn-inicio" aria-label="Inicio"><i class="fa fa-home"></i></button>
+		<button id="btn-config" class="active" aria-label="Configuración"><i class="fa fa-gear"></i></button>
+	</header>
+
+	<div class="ajustes">
+		<nav>
+			<h1>Ajustes</h1>
+			<button data-sec="voz" class="sel">Lenguaje y voz</button>
+			<button data-sec="pictos">Pictogramas</button>
+			<button data-sec="datos">Datos</button>
+			<small>Lucio Boy 2026</small>
+		</nav>
+
+		<div>
+			<p class="aviso">⚠️ Este sector es para adultos ⚠️</p>
+
+			<!-- Lenguaje y voz -->
+			<section id="voz" class="visible">
+				<label>Idioma
+					<select id="idioma">
+						<option value="es-AR">Español (Argentina)</option>
+						<option value="es-ES">Español (España)</option>
+						<option value="es-MX">Español (México)</option>
+						<option value="en-US">English (US)</option>
+					</select>
+				</label>
+				<label>Voz del dispositivo
+					<select id="voz-sel"></select>
+				</label>
+				<label>Velocidad: <span id="vel-val"></span>
+					<input id="velocidad" type="range" min="0.5" max="2" step="0.1">
+				</label>
+				<label>Tono: <span id="tono-val"></span>
+					<input id="tono" type="range" min="0.5" max="2" step="0.1">
+				</label>
+				<label style="flex-direction:row;align-items:center;gap:10px">
+					<input id="hablar-al-tocar" type="checkbox"> Decir la palabra al tocar un pictograma
+				</label>
+				<div class="acciones"><button id="probar">🔊 Probar voz</button></div>
+			</section>
+
+			<!-- Edición de pictogramas -->
+			<section id="pictos">
+				<fieldset style="padding:12px;display:flex;flex-direction:column;gap:10px">
+					<legend>➕ Nuevo pictograma</legend>
+					<label>Categoría
+						<select id="nuevo-carpeta"></select>
+					</label>
+					<label>Nombre (lo que lee la voz)
+						<input id="nuevo-nombre" type="text" placeholder="Ej: Quiero agua">
+					</label>
+					<label>Icono o carácter (emoji, letra o símbolo)
+						<input id="nuevo-icono" type="text" style="font-size:28px" placeholder="💧">
+					</label>
+					<div id="paleta" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+					<label>Significados (opcional, separados por coma)
+						<input id="nuevo-sig" type="text" placeholder="sed, tomar, beber">
+					</label>
+					<div class="acciones"><button id="agregar">Agregar pictograma</button></div>
+				</fieldset>
+
+				<fieldset style="padding:12px;display:flex;flex-direction:column;gap:10px">
+					<legend>📁 Categorías</legend>
+					<label>Nueva categoría
+						<input id="nueva-cat" type="text" placeholder="Ej: Comidas">
+					</label>
+					<div class="acciones"><button id="nueva-cat-btn">Crear categoría</button></div>
+				</fieldset>
+
+				<hr style="width:100%">
+				<label>Editar categoría
+					<select id="carpeta-sel"></select>
+				</label>
+				<label>Nombre de la categoría
+					<input id="carpeta-nombre" type="text">
+				</label>
+				<div class="acciones"><button id="borrar-cat">🗑️ Borrar categoría</button></div>
+				<div id="lista" style="display:flex;flex-direction:column;gap:8px"></div>
+			</section>
+
+			<!-- Datos -->
+			<section id="datos">
+				<p>Los cambios se guardan automáticamente en este navegador.</p>
+				<div class="acciones">
+					<button id="exportar">⬇️ Exportar JSON</button>
+					<button id="importar">⬆️ Importar JSON</button>
+					<button id="restablecer">♻️ Restablecer valores</button>
+				</div>
+				<input id="archivo" type="file" accept="application/json" hidden>
+			</section>
+
+			<p id="estado" style="padding:0 20px" aria-live="polite"></p>
+		</div>
+	</div>
+
+	<script src="core.js"></script>
+	<script>
+	const $ = s => document.querySelector(s);
+	let datos;
+	let carpeta = 'inicio';
+	let timerEstado;
+
+	function guardar() {
+		const ok = guardarDatos(datos);
+		$('#estado').textContent = ok ? 'Guardado ✓' : '⚠️ No se pudo guardar: el navegador bloquea el almacenamiento';
+		clearTimeout(timerEstado);
+		timerEstado = setTimeout(() => $('#estado').textContent = '', 1500);
+	}
+
+	(async function () {
+		datos = await cargarDatos();
+		$('#btn-inicio').onclick = () => { location.href = 'index.html'; };
+		if (location.protocol === 'file:') {
+			$('#estado').textContent = 'Abierto como archivo (file://): si los cambios no aparecen en el inicio, abrí la app con un servidor local.';
+		}
+
+		// pestañas
+		document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+			document.querySelectorAll('nav button').forEach(x => x.classList.toggle('sel', x === b));
+			document.querySelectorAll('section').forEach(s => s.classList.toggle('visible', s.id === b.dataset.sec));
+		});
+
+		iniciarVoz();
+		iniciarPictos();
+		iniciarDatos();
+	})();
+
+	// ---------- Voz ----------
+	function iniciarVoz() {
+		const a = datos.ajustes;
+		$('#idioma').value = a.idioma;
+		$('#velocidad').value = a.velocidad;
+		$('#tono').value = a.tono;
+		$('#hablar-al-tocar').checked = a.hablarAlTocar;
+		const refrescar = () => {
+			$('#vel-val').textContent = a.velocidad;
+			$('#tono-val').textContent = a.tono;
+		};
+		refrescar();
+
+		function llenarVoces() {
+			actualizarVoces();
+			const sel = $('#voz-sel');
+			sel.replaceChildren(new Option('Predeterminada del idioma', ''));
+			voces.forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.name)));
+			sel.value = a.voz;
+		}
+		llenarVoces();
+		if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', llenarVoces);
+
+		$('#idioma').onchange = e => { a.idioma = e.target.value; guardar(); };
+		$('#voz-sel').onchange = e => { a.voz = e.target.value; guardar(); };
+		$('#velocidad').oninput = e => { a.velocidad = +e.target.value; refrescar(); guardar(); };
+		$('#tono').oninput = e => { a.tono = +e.target.value; refrescar(); guardar(); };
+		$('#hablar-al-tocar').onchange = e => { a.hablarAlTocar = e.target.checked; guardar(); };
+		$('#probar').onclick = () => hablar('Hola, esta es mi voz', a);
+	}
+
+	// ---------- Pictogramas ----------
+	const PALETA = ['😀','😁','😢','😡','😴','🤒','👍','👎','🙏','👋','🍎','🍞','💧','🥛','🚽','🛏️','🏠','🏫','🚌','🐶','🐱','⚽','🎵','📺','❤️','⭐','✅','❌','?','!','A','B'];
+
+	function llenarCarpetas() {
+		['#carpeta-sel', '#nuevo-carpeta'].forEach(id => {
+			const sel = $(id);
+			const previo = sel.value || carpeta;
+			sel.replaceChildren(new Option('Inicio', 'inicio'));
+			datos.carpetas.forEach(c => sel.add(new Option(c.nombre, c.id)));
+			sel.value = [...sel.options].some(o => o.value === previo) ? previo : 'inicio';
+		});
+	}
+
+	function iniciarPictos() {
+		llenarCarpetas();
+		$('#carpeta-sel').onchange = () => {
+			carpeta = $('#carpeta-sel').value;
+			$('#nuevo-carpeta').value = carpeta;
+			renderLista();
+		};
+		$('#carpeta-nombre').onchange = e => {
+			const c = datos.carpetas.find(x => x.id === carpeta);
+			if (!c) return;
+			c.nombre = e.target.value.trim() || c.nombre;
+			guardar(); llenarCarpetas();
+		};
+
+		PALETA.forEach(ch => {
+			const b = document.createElement('button');
+			b.type = 'button'; b.textContent = ch;
+			b.style.cssText = 'font-size:24px;padding:4px 8px;cursor:pointer';
+			b.onclick = () => { $('#nuevo-icono').value = ch; };
+			$('#paleta').appendChild(b);
+		});
+
+		$('#agregar').onclick = () => {
+			const nombre = $('#nuevo-nombre').value.trim();
+			if (!nombre) { alert('Poné un nombre: es lo que va a decir la voz.'); return; }
+			const dest = $('#nuevo-carpeta').value;
+			(datos.pictogramas[dest] ||= []).push({
+				emoji: $('#nuevo-icono').value.trim(),
+				nombre,
+				significados: $('#nuevo-sig').value.split(',').map(s => s.trim()).filter(Boolean)
+			});
+			guardar();
+			['#nuevo-nombre', '#nuevo-icono', '#nuevo-sig'].forEach(id => $(id).value = '');
+			carpeta = dest;
+			$('#carpeta-sel').value = dest;
+			renderLista();
+			hablar(nombre, datos.ajustes);   // para escuchar cómo suena
+		};
+
+		$('#nueva-cat-btn').onclick = () => {
+			const n = $('#nueva-cat').value.trim();
+			if (!n) return;
+			let id = normalizar(n).replace(/[^a-z0-9]+/g, '-') || 'cat';
+			while (id === 'inicio' || datos.carpetas.some(c => c.id === id)) id += '-2';
+			datos.carpetas.push({ id, nombre: n });
+			datos.pictogramas[id] = [];
+			guardar();
+			$('#nueva-cat').value = '';
+			carpeta = id;
+			llenarCarpetas();
+			$('#carpeta-sel').value = id;
+			$('#nuevo-carpeta').value = id;
+			renderLista();
+		};
+
+		$('#borrar-cat').onclick = () => {
+			const c = datos.carpetas.find(x => x.id === carpeta);
+			if (!c) return;
+			const n = (datos.pictogramas[carpeta] || []).length;
+			if (!confirm(`¿Borrar la categoría "${c.nombre}" y sus ${n} pictogramas?`)) return;
+			datos.carpetas = datos.carpetas.filter(x => x.id !== carpeta);
+			delete datos.pictogramas[carpeta];
+			carpeta = 'inicio';
+			guardar();
+			llenarCarpetas();
+			renderLista();
+		};
+		renderLista();
+	}
+
+	function renderLista() {
+		const c = datos.carpetas.find(x => x.id === carpeta);
+		const campoNombre = $('#carpeta-nombre');
+		campoNombre.value = c ? c.nombre : 'Inicio';
+		campoNombre.disabled = !c;
+		$('#borrar-cat').disabled = !c;
+
+		const items = datos.pictogramas[carpeta] ||= [];
+		const lista = $('#lista');
+		lista.replaceChildren();
+		items.forEach((p, i) => {
+			const fila = document.createElement('div');
+			fila.className = 'fila';
+
+			const emoji = document.createElement('input');
+			emoji.type = 'text'; emoji.className = 'emoji'; emoji.value = p.emoji || '';
+			emoji.title = 'Emoji o carácter'; emoji.onchange = () => { p.emoji = emoji.value; guardar(); };
+
+			const nombre = document.createElement('input');
+			nombre.type = 'text'; nombre.value = p.nombre; nombre.placeholder = 'Nombre (lo que dice)';
+			nombre.onchange = () => { p.nombre = nombre.value.trim(); guardar(); };
+
+			const sig = document.createElement('input');
+			sig.type = 'text'; sig.className = 'sig'; sig.value = (p.significados || []).join(', ');
+			sig.placeholder = 'Significados: mano, hola, mover';
+			sig.onchange = () => {
+				p.significados = sig.value.split(',').map(s => s.trim()).filter(Boolean);
+				guardar();
+			};
+
+			const acc = document.createElement('div');
+			acc.className = 'acciones';
+			const mover = (d) => {
+				const j = i + d;
+				if (j < 0 || j >= items.length) return;
+				[items[i], items[j]] = [items[j], items[i]];
+				guardar(); renderLista();
+			};
+			const arriba = Object.assign(document.createElement('button'), { textContent: '↑', onclick: () => mover(-1) });
+			const abajo = Object.assign(document.createElement('button'), { textContent: '↓', onclick: () => mover(1) });
+			const borrar = Object.assign(document.createElement('button'), {
+				textContent: '🗑️',
+				onclick: () => { items.splice(i, 1); guardar(); renderLista(); }
+			});
+			acc.append(arriba, abajo, borrar);
+
+			fila.append(emoji, nombre, sig, acc);
+			lista.appendChild(fila);
+		});
+	}
+
+	// ---------- Datos ----------
+	function iniciarDatos() {
+		$('#exportar').onclick = () => {
+			const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+			const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'pictogramas.json' });
+			a.click();
+			URL.revokeObjectURL(a.href);
+		};
+		$('#importar').onclick = () => $('#archivo').click();
+		$('#archivo').onchange = async e => {
+			try {
+				const nuevo = JSON.parse(await e.target.files[0].text());
+				if (!nuevo.pictogramas || !nuevo.carpetas || !nuevo.ajustes) throw new Error('formato');
+				datos = nuevo;
+				guardar();
+				location.reload();
+			} catch (err) {
+				alert('El archivo no tiene el formato esperado.');
+			}
+		};
+		$('#restablecer').onclick = () => {
+			if (confirm('¿Volver a los pictogramas y ajustes originales?')) {
+				restablecerDatos();
+				location.reload();
+			}
+		};
+	}
+	</script>
+</body>
+</html>
